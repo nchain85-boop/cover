@@ -65,7 +65,7 @@ function todayPage() {
   <h2>This week</h2><div class="sheet wide" data-scroll="glance"><table class="glance"><thead><tr><th></th>${dates.map((d) => `<th scope="col" class="${d === t ? 'now' : ''}">${wd(d)} ${day(d)}</th>`).join('')}<th scope="col">Staff cost</th></tr></thead><tbody>${glance}</tbody></table></div><p class="key"><i class="k1"></i>People on<i class="k2"></i>People needed<i class="k3"></i>Short</p></div>
   <aside class="todo" aria-label="Needs you"><h2>Needs you${todo.length ? ` <span class="count">${todo.length}</span>` : ''}</h2>${todo.length ? `<ol>${[...hot, ...rest].map((x) => `<li class="${x.hot ? 'hot' : ''}">${x.html}</li>`).join('')}</ol>` : '<p class="empty">Nothing is waiting. Every shift for the next ten days is covered.</p>'}</aside></div>`;
 }
-const fit = (c) => { const p = person(c.id), out = []; out.push(c.home ? 'works there already' : `usually at ${cafe(p.home).en}`); out.push(c.under > 0 ? `${hrs(c.under)} under contract` : c.under === 0 ? 'at contract hours' : `${hrs(-c.under)} over contract`); return list(out); };
+const fit = (c) => { const p = person(c.id), out = []; out.push(c.home ? 'works there already' : `usually at ${cafe(p.home).en}`); out.push(c.after >= 0 ? 'has the hours' : `would go ${hrs(-c.after)} over contract`); return list(out); };
 
 /* ---------- Rota ---------- */
 function weekNav() {

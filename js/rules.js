@@ -48,9 +48,9 @@ export const blocked = (list) => list.some((c) => c.level === 'stop');
 export function candidates(S, s, skip = []) {
   const wk = monday(s.date);
   return STAFF.filter((p) => p.id !== s.staff && !skip.includes(p.id)).map((p) => {
-    const issues = conflicts(S, p.id, s), hours = hoursOf(S, p.id, wk), under = p.hours - hours, home = p.home === s.cafe;
-    const score = issues.length * 100 + (home ? 0 : 35) + (p.roles[0] === s.role ? 0 : 12) - Math.max(-16, Math.min(16, under)) * 2 + p.rate;
-    return { id: p.id, issues, hours, under, home, score, cost: p.rate * length(s) };
+    const issues = conflicts(S, p.id, s), hours = hoursOf(S, p.id, wk), under = p.hours - hours, after = under - length(s), home = p.home === s.cafe;
+    const score = issues.length * 100 + (home ? 0 : 35) + (p.roles[0] === s.role ? 0 : 12) - Math.max(-16, Math.min(16, under)) * 2 + Math.max(0, -after) * 2 + p.rate;
+    return { id: p.id, issues, hours, under, after, home, score, cost: p.rate * length(s) };
   }).filter((c) => !blocked(c.issues)).sort((a, b) => a.score - b.score);
 }
 

@@ -86,16 +86,18 @@ export function seed(today) {
     const order = open.slice().sort((x, y) => (y.role === 'kitchen') - (x.role === 'kitchen') || weekend(y) - weekend(x) || edge(y) - edge(x) || x.date.localeCompare(y.date) || x.start - y.start);
     const all = S.shifts; S.shifts = Object.fromEntries(Object.entries(all).filter(([, x]) => x.date >= addDays(days[0], -2)));
     const keyed = (s, last) => Object.values(S.shifts).some((o) => o.staff && o.date === s.date && o.cafe === s.cafe && person(o.staff).keys && (last ? o.end >= SHUT : o.start <= 7));
+    // This week Mina is a shift short and free today, so there is somebody good to ask.
+    const most = (p) => (w === 0 && p.id === 'mina' ? p.hours - 8 : p.hours + 4), about = (p, s) => p.id !== 'mina' || s.date !== today;
     for (const s of order) {
       const wantKeys = (s.start <= 7 && !keyed(s, false)) || (s.end >= SHUT && !keyed(s, true));
       S.shifts[s.id] = s;
-      const fit = STAFF.filter((p) => !conflicts(S, p.id, s).length)
+      const fit = STAFF.filter((p) => about(p, s) && !conflicts(S, p.id, s).length)
         .map((p) => ({ p, k: (p.home === s.cafe ? 0 : 60) + (hoursOf(S, p.id, days[0]) / p.hours) * 40 + (p.roles[0] === s.role ? 0 : 14) + (wantKeys && !p.keys ? 45 : 0) + hashRandom(p.id + s.id) * 9 }))
-        .filter((x) => hoursOf(S, x.p.id, days[0]) + (s.end - s.start) <= x.p.hours + 4).sort((x, y) => x.k - y.k)[0];
+        .filter((x) => hoursOf(S, x.p.id, days[0]) + (s.end - s.start) <= most(x.p)).sort((x, y) => x.k - y.k)[0];
       if (fit) s.staff = fit.p.id;
     }
     // Second pass: free someone for a gap by moving one of their other shifts to a colleague.
-    const room = (p, s) => !conflicts(S, p.id, s).length && hoursOf(S, p.id, days[0]) + (s.end - s.start) <= p.hours + 4;
+    const room = (p, s) => about(p, s) && !conflicts(S, p.id, s).length && hoursOf(S, p.id, days[0]) + (s.end - s.start) <= most(p);
     for (const s of open.filter((x) => !x.staff)) {
       const direct = STAFF.find((p) => room(p, s)); if (direct) { s.staff = direct.id; continue; }
       find: for (const p of STAFF) for (const o of open.filter((x) => x.staff === p.id)) {
